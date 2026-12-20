@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>NordicEmergency/.github:renovate-config"
+  ],
+  "customManagers": [
+    {
+      "description": "mcp-publisher, which publishes to the MCP Registry, is pinned by version in the workflow; a PR when the registry releases a new one",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+[A-Z_]+: (?<currentValue>v\\S+)"
+      ]
+    }
+  ]
+}
