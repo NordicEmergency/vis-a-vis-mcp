@@ -1,0 +1,57 @@
+# Keeps tools.md as the deployed server has it: every night it fetches the table vis-à-vis writes from its own
+# catalogue. When it differs, the change goes on the branch tools-update and an issue links to the pull request to
+# open, so a person reads it before it reaches main.
+name: Sync tools.md
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sync-tools
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Fetch the table
+        id: fetch
+        run: |
+          code=$(curl -sS -o fetched.md -w '%{http_code}' https://vis-a-vis.nordicemergency.dk/api/mcp-tools.md)
+          if [ "$code" != 200 ]; then echo "::error::The server answered $code"; exit 1; fi
+          grep -q '^# Tools' fetched.md || { echo "::error::Not the table of tools"; exit 1; }
+          mv fetched.md tools.md
+          if git diff --quiet -- tools.md; then
+            echo "tools.md is as deployed." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat -- tools.md >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Put the change on tools-update
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C tools-update
+          git commit -q -m "tools.md as deployed" -- tools.md
+          git push -f origin tools-update
+
+      - name: Say so in an issue
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='tools.md changed on the server'
+          if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number -q '.[].number')" ]; then
+            gh issue create --title "$title" --body "The deployed server's tools differ from tools.md. The change is on the branch tools-update: [open a pull request](https://github.com/${GITHUB_REPOSITORY}/compare/main...tools-update?expand=1), read it, and update README or the skills if a tool they name changed. Close this issue when it is merged."
+          fi

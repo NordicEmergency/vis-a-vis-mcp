@@ -1,0 +1,48 @@
+# Lists vis-à-vis in the official MCP Registry (registry.modelcontextprotocol.io) when a release of this repo is
+# published, or by hand. The release's tag must be server.json's version with a v (v1.0.0), and the registry refuses
+# a version it already has, so each release is one entry.
+#
+# Authentication is DNS: a TXT record on nordicemergency.dk holds the public key, and the repo secret
+# MCP_REGISTRY_PRIVATE_KEY the private one.
+name: Publish to MCP Registry
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PUBLISHER_VERSION: v1.8.23
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: The tag matches server.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(jq -r .version server.json)
+          test "$TAG" = "v$version" || { echo "::error::The tag $TAG is not v$version from server.json"; exit 1; }
+
+      - name: Install mcp-publisher (pinned, checksum checked)
+        run: |
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}"
+          curl -fsSLO "$base/mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL "$base/registry_${PUBLISHER_VERSION#v}_checksums.txt" -o checksums.txt
+          grep ' mcp-publisher_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/
+
+      - name: Authenticate with the MCP Registry (DNS)
+        env:
+          MCP_REGISTRY_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: mcp-publisher login dns --domain nordicemergency.dk --private-key "$MCP_REGISTRY_PRIVATE_KEY"
+
+      - name: Publish server.json
+        run: mcp-publisher publish
