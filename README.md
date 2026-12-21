@@ -40,7 +40,7 @@ Every connected assistant is listed under *AI-assistenter* on *Min konto*, where
 
 ## Tools
 
-[tools.md](tools.md) lists all tools by topic: subject areas, frameworks, criteria, cases, guardrails, conversations, assignments, assignment rules, users and the organisation. It is generated from the server's own catalogue at each release that changes the tools.
+[tools.md](tools.md) lists all tools by topic: subject areas, frameworks, criteria, cases, guardrails, conversations, assignments, assignment rules, surveys, users and the organisation. Surveys follow [HL7 FHIR R4 Questionnaire](https://hl7.org/fhir/R4/questionnaire.html): `get_survey` gives a survey beside its FHIR Questionnaire, and `get_survey_fhir` gives the Questionnaire or the answers as QuestionnaireResponses. Structured Data Capture (SDC) is not supported. It is generated from the server's own catalogue at each release that changes the tools.
 
 If your assistant fetched its tools before a release, it may miss new ones. vis-à-vis tells you in the bell; reconnect or refresh the connector to get them.
 
