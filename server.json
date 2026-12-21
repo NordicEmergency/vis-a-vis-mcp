@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dk.nordicemergency/vis-a-vis",
   "title": "vis-à-vis",
-  "description": "Build conversation-training cases, frameworks and criteria, and read results, from your AI assistant",
-  "version": "1.0.0",
+  "description": "Build conversation-training cases, assignments and surveys, and read results, from your AI assistant",
+  "version": "1.1.0",
   "websiteUrl": "https://nordicemergency.dk/vis-a-vis/",
   "repository": {
     "url": "https://github.com/NordicEmergency/vis-a-vis-mcp",
