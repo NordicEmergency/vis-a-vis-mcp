@@ -1,7 +1,7 @@
 <!-- Generated from McpToolCatalog in vis-a-vis. Don't edit by hand. -->
 # Tools
 
-72 tools. Every assistant sees all of them; the server checks each call against the signed-in
+76 tools. Every assistant sees all of them; the server checks each call against the signed-in
 user's role, Tilvalg and organisation, exactly as the app does.
 
 - **Reads:** changes nothing.
@@ -15,11 +15,15 @@ user's role, Tilvalg and organisation, exactly as the app does.
 | Tool | Kind | Waits | What it does |
 |---|---|---|---|
 | `copy_subject_area` | Writes | No | Copies a subject area as a starting point for a related one (admins only). Its frameworks and criteria stay with the original, and nobody has access to the copy until it is given to users in Brugere (update_user). |
+| `create_pronunciation` | Writes | No | Adds one word to a subject area's Udtale (admins only), so the voice says it right in all the area's cases from the next call. Only for a word someone heard said wrong: the voice says most words right by itself. Refused if the word is there already. Nothing else in the area changes. Returns the whole list. |
 | `create_subject_area` | Writes | No | Creates a subject area (admins only). Start from get_subject_area without an id (the neutral template), or copy a related area with copy_subject_area instead. Nobody has access to the new area until it is given to users in Brugere (update_user). |
+| `delete_pronunciation` | May destroy | Yes | Removes one word from a subject area's Udtale (admins only): the voice reads it as written again from the next call. Returns the list that is left. |
 | `delete_subject_area` | May destroy | Yes | Deletes a subject area (admins only). Refused while any case uses it: move those cases first. Its frameworks, criteria and scenes become common to every area. |
-| `get_subject_area` | Reads | No | One subject area in full: the character's and the evaluator's prompts, the vocabulary, the subcategories, the suggested character template and how many cases use it. update_subject_area replaces every field, so read the area with this first. Leave out the id for the neutral template a new area starts from (admins only). |
+| `get_pronunciations` | Reads | No | The words the character's voice says wrong in a subject area's cases, and what it says instead (Udtale). Usually a short list, often empty. |
+| `get_subject_area` | Reads | No | One subject area in full: the character's and the evaluator's prompts, the vocabulary, the subcategories, the suggested character template, the pronunciations and how many cases use it. update_subject_area replaces every field, so read the area with this first. Leave out the id for the neutral template a new area starts from (admins only). |
 | `list_subject_areas` | Reads | No | The subject areas (fagområder) the user has access to. A case, framework or criterion belongs to one. |
-| `update_subject_area` | May destroy | Yes | Replaces a subject area's fields with these (admins only): every field, so read it with get_subject_area first and change what you need. Changed prompts or vocabulary clear the faglig validering of the area's unlocked cases; a changed suggested template clears it for its cases that have no character yet. subcategories: a subcategory left out is deleted and its cases have none; null leaves the subcategories as they are. colour and icon are keys in two fixed sets (get_subject_area shows the area's; an unknown key is refused with the list), and null keeps them. Access is set on users (update_user), never here. |
+| `update_pronunciation` | May destroy | Yes | Changes how one word in a subject area's Udtale is said, or the word itself (admins only). Nothing else in the area changes. Returns the whole list. |
+| `update_subject_area` | May destroy | Yes | Replaces a subject area's fields with these (admins only): every field, so read it with get_subject_area first and change what you need. Changed prompts or vocabulary clear the faglig validering of the area's unlocked cases; a changed suggested template clears it for its cases that have no character yet. subcategories: a subcategory left out is deleted and its cases have none; null leaves the subcategories as they are. colour and icon are keys in two fixed sets (get_subject_area shows the area's; an unknown key is refused with the list), and null keeps them. pronunciations are words the voice says wrong and what it should say, in plain letters and never phonetic script (EWS: e dobbelt-ve æs); the whole list, or null to keep it; for single words use create_pronunciation, update_pronunciation and delete_pronunciation. Access is set on users (update_user), never here. |
 
 ## Frameworks
 
